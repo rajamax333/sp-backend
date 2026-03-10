@@ -1,0 +1,10 @@
+{
+  "brand_id": 1,
+  "category": "FCM",
+  "type": "500ml",
+  "description": "Fresh full cream milk from Aavin dairy",
+  "price": 28.50,
+  "image_url": "https://example.com/images/aavin-fcm-500ml.jpg",
+  "created_by": 1
+}
+

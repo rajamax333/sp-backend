@@ -1,0 +1,10 @@
+{
+  "brand_id": 1,
+  "category": "SM",
+  "type": "1L",
+  "description": "Fresh standardized milk from Aavin dairy",
+  "price": 48.00,
+  "image_url": "https://example.com/images/aavin-sm-1l.jpg",
+  "created_by": 1
+}
+

@@ -1,0 +1,94 @@
+# Docker-specific Makefile commands
+# Include this in your main Makefile or use directly with: make -f Makefile.docker <target>
+
+.PHONY: docker-build docker-up docker-down docker-restart docker-logs docker-clean docker-db docker-test
+
+# Build Docker images
+docker-build:
+	docker-compose build
+
+# Start all services
+docker-up:
+	docker-compose up -d
+
+# Stop all services
+docker-down:
+	docker-compose down
+
+# Restart all services
+docker-restart:
+	docker-compose restart
+
+# View logs (all services)
+docker-logs:
+	docker-compose logs -f
+
+# View backend logs only
+docker-logs-backend:
+	docker-compose logs -f backend
+
+# View database logs only
+docker-logs-db:
+	docker-compose logs -f db
+
+# Clean everything (removes volumes - deletes data!)
+docker-clean:
+	docker-compose down -v
+	docker system prune -f
+
+# Access database shell
+docker-db:
+	docker-compose exec db mysql -u spuser -p sp_accounts_sales
+
+# Access backend shell
+docker-shell:
+	docker-compose exec backend sh
+
+# Rebuild and restart (after code changes)
+docker-rebuild:
+	docker-compose up -d --build
+
+# Check service status
+docker-status:
+	docker-compose ps
+
+# Run database migrations
+docker-migrate:
+	docker-compose exec backend ./main
+
+# Create .env from template
+docker-init:
+	cp .env.docker .env
+	@echo "✅ Created .env file from template"
+	@echo "⚠️  Please edit .env and update the passwords and secrets!"
+
+# Full setup (init + build + up)
+docker-setup: docker-init docker-build docker-up
+	@echo "🚀 Docker setup complete!"
+	@echo "Backend running at: http://localhost:8080"
+	@echo "Health check: http://localhost:8080/health"
+
+# Test the deployment
+docker-test:
+	@echo "Testing health endpoint..."
+	@curl -f http://localhost:8080/health || (echo "❌ Health check failed" && exit 1)
+	@echo "\n✅ Health check passed!"
+
+# Show help
+docker-help:
+	@echo "Docker Commands:"
+	@echo "  make docker-setup      - Initial setup (creates .env, builds, starts)"
+	@echo "  make docker-build      - Build Docker images"
+	@echo "  make docker-up         - Start all services"
+	@echo "  make docker-down       - Stop all services"
+	@echo "  make docker-restart    - Restart all services"
+	@echo "  make docker-rebuild    - Rebuild and restart (after code changes)"
+	@echo "  make docker-logs       - View all logs"
+	@echo "  make docker-logs-backend - View backend logs"
+	@echo "  make docker-logs-db    - View database logs"
+	@echo "  make docker-status     - Check service status"
+	@echo "  make docker-db         - Access database shell"
+	@echo "  make docker-shell      - Access backend shell"
+	@echo "  make docker-test       - Test the deployment"
+	@echo "  make docker-clean      - Clean everything (⚠️  deletes data!)"
+

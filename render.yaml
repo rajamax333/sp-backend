@@ -1,0 +1,48 @@
+services:
+  # Backend Service
+  - type: web
+    name: sp-shop-backend
+    env: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    plan: free
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: ENV
+        value: production
+      - key: DB_HOST
+        fromDatabase:
+          name: sp-shop-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: sp-shop-db
+          property: port
+      - key: DB_USER
+        fromDatabase:
+          name: sp-shop-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: sp-shop-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: sp-shop-db
+          property: database
+      - key: DB_SSLMODE
+        value: disable
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRY
+        value: 24h
+      - key: ALLOWED_ORIGINS
+        value: https://your-frontend-domain.com
+
+databases:
+  # MySQL Database
+  - name: sp-shop-db
+    databaseName: sp_accounts_sales
+    plan: free
+
